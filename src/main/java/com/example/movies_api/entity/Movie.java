@@ -1,0 +1,53 @@
+package com.example.movies_api.entity;
+
+import jakarta.persistence.*;
+
+import java.util.HashSet;
+import java.util.Set;
+
+@Entity
+@Table(name = "movies")
+public class Movie {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String title;
+
+    @Column(nullable = false)
+    private Integer releaseYear;
+
+    @Column(nullable = false)
+    private Integer duration;
+
+    @ManyToMany
+    @JoinTable(name = "movie_genres", joinColumns = @JoinColumn(name = "movie_id"), inverseJoinColumns = @JoinColumn(name = "genre_id"))
+    private Set<Genre>genres = new HashSet<>();
+
+    @ManyToMany
+    @JoinTable(name = "movie_actors", joinColumns = @JoinColumn(name="movie_id"), inverseJoinColumns = @JoinColumn(name="actor_id"))
+    private Set<Actor> actors = new HashSet<>();
+
+    protected Movie(){
+
+    }
+
+    public Movie(String title, Integer releaseYear, Integer duration){
+        this.title = title;
+        this.releaseYear = releaseYear;
+        this.duration = duration;
+    }
+
+    public Long getId(){return id;}
+    public String getTitle(){return title;}
+    public Integer getReleaseYear(){return releaseYear;}
+    public Integer getDuration(){return duration;}
+    public Set<Genre> getGenres(){return genres;}
+    public Set<Actor> getActors(){return actors;}
+
+    public void setTitle(String title){this.title=title;}
+    public void setReleaseYear(Integer releaseYear) {this.releaseYear=releaseYear;}
+    public void setDuration(Integer duration){this.duration=duration;}
+}
