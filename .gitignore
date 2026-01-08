@@ -31,3 +31,5 @@ build/
 
 ### VS Code ###
 .vscode/
+# Local SQLite database
+movies.db
