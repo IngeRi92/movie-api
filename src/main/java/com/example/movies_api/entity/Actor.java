@@ -1,12 +1,15 @@
 package com.example.movies_api.entity;
 
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity
@@ -22,6 +25,9 @@ public class Actor {
 
     @Column(name = "birth_date", nullable = false)
     private LocalDate birthDate;
+
+    @ManyToMany(mappedBy = "actors")
+    private Set<Movie> movies = new HashSet<>();
 
     protected Actor() {
         // JPA
@@ -42,6 +48,10 @@ public class Actor {
 
     public LocalDate getBirthDate() {
         return birthDate;
+    }
+
+    public Set<Movie> getMovies() {
+    return movies;
     }
 
     public void setName(String name) {
