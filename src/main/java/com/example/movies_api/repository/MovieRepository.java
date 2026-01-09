@@ -10,9 +10,9 @@ import com.example.movies_api.entity.Movie;
 
 public interface MovieRepository extends JpaRepository<Movie, Long> {
 
-    Page<Movie> findDistinctByGenre_Id(Long genreId, Pageable pageable);
+    Page<Movie> findDistinctByGenres_Id(Long genreId, Pageable pageable);
     Page<Movie> findByReleaseYear (Integer releaseYear, Pageable pageable);
-    @Query("select distinct m from movie m join m.actors a where a.id = :actorId")
+    @Query("select distinct m from Movie m join m.actors a where a.id = :actorId")
     Page<Movie> findDistinctByActorId(@Param("actorId") Long actorId, Pageable pageable);
     Page<Movie> findByTitleContainingIgnoreCase (String title, Pageable pageable);
     

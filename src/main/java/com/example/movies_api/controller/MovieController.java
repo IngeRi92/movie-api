@@ -1,66 +1,74 @@
 package com.example.movies_api.controller;
 
+import java.util.Set;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
+
+import com.example.movies_api.entity.Actor;
+import com.example.movies_api.entity.Movie;
+import com.example.movies_api.service.MovieService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/movies")
 public class MovieController {
 
+    private final MovieService movieService;
+
+    public MovieController(MovieService movieService) {
+        this.movieService = movieService;
+    }
+
     @GetMapping
-    public Page<?> getAll(
-            @RequestParam(required = false) String genre,
+    public Page<Movie> getAll(
+            @RequestParam(required = false) Long genre,
             @RequestParam(required = false) Integer year,
-            @RequestParam(required = false) String actor,
+            @RequestParam(required = false) Long actor,
             Pageable pageable
     ) {
-        // TODO
-        return Page.empty();
+        return movieService.getAllFiltered(genre, year, actor, pageable);
     }
 
     @GetMapping("/{movieId}")
-    public Object getById(@PathVariable Long movieId) {
-        // TODO
-        return null;
+    public Movie getById(@PathVariable Long movieId) {
+        return movieService.getById(movieId);
     }
 
     @PostMapping
-    public Object create(@RequestBody Object body) {
-        // TODO
-        return null;
+    public Movie create(@Valid @RequestBody Movie body) {
+        return movieService.create(body);
     }
 
     @PutMapping("/{movieId}")
-    public Object update(@PathVariable Long movieId, @RequestBody Object body) {
-        // TODO
-        return null;
+    public Movie update(@PathVariable Long movieId, @Valid @RequestBody Movie body) {
+        return movieService.update(movieId, body);
     }
 
     @DeleteMapping("/{movieId}")
     public void delete(@PathVariable Long movieId) {
-        // TODO
+        movieService.delete(movieId);
     }
 
     @GetMapping("/search")
-    public Page<?> search(@RequestParam String title, Pageable pageable) {
-        // TODO
-        return Page.empty();
+    public Page<Movie> search(@RequestParam String title, Pageable pageable) {
+        return movieService.searchByTitle(title, pageable);
     }
 
     @GetMapping("/{movieId}/actors")
-    public Object getActors(@PathVariable Long movieId) {
-        // TODO
-        return null;
+    public Set<Actor> getActors(@PathVariable Long movieId) {
+        return movieService.getActors(movieId);
     }
 
     @PostMapping("/{movieId}/actors/{actorId}")
     public void addActor(@PathVariable Long movieId, @PathVariable Long actorId) {
-        // TODO
+        movieService.addActor(movieId, actorId);
     }
 
     @DeleteMapping("/{movieId}/actors/{actorId}")
     public void removeActor(@PathVariable Long movieId, @PathVariable Long actorId) {
-        // TODO
+        movieService.removeActor(movieId, actorId);
     }
 }

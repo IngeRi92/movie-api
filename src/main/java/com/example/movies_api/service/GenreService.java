@@ -1,7 +1,7 @@
 package com.example.movies_api.service;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.example.movies_api.entity.Genre;
@@ -17,8 +17,8 @@ public class GenreService {
         this.genreRepository = genreRepository;
     }
 
-    public List<Genre> getAll() {
-        return genreRepository.findAll();
+    public Page<Genre> getAll(Pageable pageable) {
+        return genreRepository.findAll(pageable);
     }
 
     public Genre getById(Long id) {
@@ -33,12 +33,6 @@ public class GenreService {
     public Genre update(Long id, Genre updated) {
         Genre existing = getById(id);
         existing.setName(updated.getName());
-        return genreRepository.save(existing);
-    }
-
-    public Genre patchName(Long id, String name) {
-        Genre existing = getById(id);
-        existing.setName(name);
         return genreRepository.save(existing);
     }
 
