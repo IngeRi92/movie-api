@@ -1,14 +1,15 @@
 package com.example.movies_api.service;
 
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
+
+import org.springframework.stereotype.Service;
+
 import com.example.movies_api.entity.Actor;
 import com.example.movies_api.entity.Movie;
 import com.example.movies_api.exception.ResourceNotFoundException;
 import com.example.movies_api.repository.ActorRepository;
-import org.springframework.stereotype.Service;
-
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Set;
 
 @Service
 public class ActorService {
@@ -29,7 +30,10 @@ public class ActorService {
     }
 
     public List<Actor> searchByName(String name) {
-        return actorRepository.findByNameContainingIgnoreCase(name);
+    if (name == null || name.trim().isEmpty()) {
+        return actorRepository.findAll();
+    }
+    return actorRepository.findByNameContainingIgnoreCaseOrderByNameAsc(name.trim());
     }
 
     public Actor create(Actor actor) {

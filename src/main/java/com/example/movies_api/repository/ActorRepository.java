@@ -8,5 +8,5 @@ import com.example.movies_api.entity.Actor;
 
 public interface ActorRepository extends JpaRepository<Actor, Long> {
 
-    List<Actor> findByNameContainingIgnoreCase(String name);
+    List<Actor> findByNameContainingIgnoreCaseOrderByNameAsc(String name);
 }
