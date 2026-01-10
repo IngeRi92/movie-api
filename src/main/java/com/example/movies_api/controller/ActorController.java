@@ -1,42 +1,69 @@
 package com.example.movies_api.controller;
 
+import java.util.Set;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.movies_api.entity.Actor;
+import com.example.movies_api.entity.Movie;
+import com.example.movies_api.service.ActorService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/actors")
 public class ActorController {
 
+    private final ActorService actorService;
+
+    public ActorController(ActorService actorService) {
+        this.actorService = actorService;
+    }
+
+    // GET /api/actors?name=
     @GetMapping
-    public Page<?> getAll(
-            @RequestParam(required = false) String name,
-            Pageable pageable
-    ) {
-        // TODO
-        return Page.empty();
+    public Page<Actor> getAll(@RequestParam(required = false) String name, Pageable pageable) {
+        return actorService.searchByName(name, pageable);
     }
 
+    // GET /api/actors/{id}
     @GetMapping("/{actorId}")
-    public Object getById(@PathVariable Long actorId) {
-        // TODO
-        return null;
+    public Actor getById(@PathVariable Long actorId) {
+        return actorService.getById(actorId);
     }
 
+    // POST /api/actors
     @PostMapping
-    public Object create(@RequestBody Object body) {
-        // TODO
-        return null;
+    public Actor create(@Valid @RequestBody Actor actor) {
+        return actorService.create(actor);
     }
 
+    // PUT /api/actors/{id}
     @PutMapping("/{actorId}")
-    public Object update(@PathVariable Long actorId, @RequestBody Object body) {
-        // TODO
-        return null;
+    public Actor update(@PathVariable Long actorId, @Valid @RequestBody Actor actor) {
+        return actorService.update(actorId, actor);
     }
 
+    // DELETE /api/actors/{id}
     @DeleteMapping("/{actorId}")
     public void delete(@PathVariable Long actorId) {
-        // TODO
+        actorService.delete(actorId);
     }
+
+    // GET /api/actors/{id}/movies  (sinu ActorService.getMoviesForActor)
+    @GetMapping("/{actorId}/movies")
+    public Set<Movie> getMoviesForActor(@PathVariable Long actorId) {
+        return actorService.getMoviesForActor(actorId);
+    }
+
 }

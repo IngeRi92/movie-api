@@ -1,6 +1,10 @@
 package com.example.movies_api.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -13,12 +17,18 @@ public class Movie {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank
+    @Size(max = 200)
     @Column(nullable = false)
     private String title;
 
+    @NotNull
+    @Min(1)
     @Column(nullable = false)
     private Integer releaseYear;
 
+    @NotNull
+    @Min(1)
     @Column(nullable = false)
     private Integer duration;
 
