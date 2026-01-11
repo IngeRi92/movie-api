@@ -8,6 +8,8 @@ import com.example.movies_api.entity.Genre;
 import com.example.movies_api.service.GenreService;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @RestController
 @RequestMapping("/api/genres")
@@ -34,14 +36,21 @@ public class GenreController {
         return genreService.create(body);
     }
 
-    @PutMapping("/{genreId}")
-    public Genre update(@PathVariable Long genreId, @Valid @RequestBody Genre body) {
-        return genreService.update(genreId, body);
+    @PatchMapping("/{genreId}")
+    public Genre patch(@PathVariable Long genreId, @Valid @RequestBody GenrePatchRequest body) {
+        return genreService.patchName(genreId, body.name());
     }
 
     @DeleteMapping("/{genreId}")
     public void delete(@PathVariable Long genreId) {
         genreService.delete(genreId);
+    }
+
+    public record GenrePatchRequest(
+            @NotBlank
+            @Size(min = 2, max = 80)
+            String name
+    ) {
     }
 
 }

@@ -42,9 +42,12 @@ public class MovieController {
         return movieService.create(body);
     }
 
-    @PutMapping("/{movieId}")
-    public Movie update(@PathVariable Long movieId, @Valid @RequestBody Movie body) {
-        return movieService.update(movieId, body);
+    @PatchMapping("/{movieId}")
+    public Movie patch(
+            @PathVariable Long movieId,
+            @Valid @RequestBody MovieService.MoviePatchRequest body
+    ) {
+        return movieService.patch(movieId, body);
     }
 
     @DeleteMapping("/{movieId}")
