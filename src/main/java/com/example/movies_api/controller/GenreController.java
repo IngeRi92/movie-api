@@ -1,7 +1,10 @@
 package com.example.movies_api.controller;
 
+import java.net.URI;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.example.movies_api.entity.Genre;
@@ -32,9 +35,13 @@ public class GenreController {
     }
 
     @PostMapping
-    public Genre create(@Valid @RequestBody Genre body) {
-        return genreService.create(body);
-    }
+    public ResponseEntity<Genre> create(@Valid @RequestBody Genre body) {
+    Genre created = genreService.create(body);
+
+    return ResponseEntity
+            .created(URI.create("/api/genres/" + created.getId()))
+            .body(created);
+}
 
     @PatchMapping("/{genreId}")
     public Genre patch(@PathVariable Long genreId, @Valid @RequestBody GenrePatchRequest body) {
@@ -42,8 +49,10 @@ public class GenreController {
     }
 
     @DeleteMapping("/{genreId}")
-    public void delete(@PathVariable Long genreId) {
-        genreService.delete(genreId);
+    public ResponseEntity<Void> delete(@PathVariable Long genreId,
+                                   @RequestParam(defaultValue = "false") boolean force) {
+        genreService.delete(genreId, force);
+        return ResponseEntity.noContent().build();
     }
 
     public record GenrePatchRequest(

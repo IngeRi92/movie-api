@@ -1,20 +1,13 @@
 package com.example.movies_api.controller;
 
 import java.util.Set;
-
+import java.net.URI;
 import java.time.LocalDate;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import com.example.movies_api.entity.Actor;
 import com.example.movies_api.entity.Movie;
@@ -48,8 +41,11 @@ public class ActorController {
 
     // POST /api/actors
     @PostMapping
-    public Actor create(@Valid @RequestBody Actor actor) {
-        return actorService.create(actor);
+    public ResponseEntity<Actor> create(@Valid @RequestBody Actor body) {
+        Actor created = actorService.create(body);
+        return ResponseEntity
+            .created(URI.create("/api/actors/" + created.getId()))
+            .body(created);
     }
 
     // PATCH /api/actors/{id}
@@ -60,8 +56,11 @@ public class ActorController {
 
     // DELETE /api/actors/{id}
     @DeleteMapping("/{actorId}")
-    public void delete(@PathVariable Long actorId) {
-        actorService.delete(actorId);
+    public ResponseEntity<Void> delete(
+            @PathVariable Long actorId,
+            @RequestParam(defaultValue = "false") boolean force) {
+        actorService.delete(actorId, force);
+        return ResponseEntity.noContent().build();
     }
 
     // GET /api/actors/{id}/movies  (sinu ActorService.getMoviesForActor)

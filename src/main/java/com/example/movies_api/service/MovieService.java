@@ -110,7 +110,7 @@ public class MovieService {
         movieRepository.save(movie);
     }
 
-    public void delete(Long id){
+    public void delete(Long id, boolean force){
         Movie existing = getById(id);
         movieRepository.delete(existing);
     }

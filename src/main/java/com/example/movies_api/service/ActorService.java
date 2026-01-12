@@ -60,7 +60,7 @@ public class ActorService {
         return actor.getMovies();
     }
 
-    public void delete(Long id) {
+    public void delete(Long id, boolean force) {
         Actor existing = getById(id);
         actorRepository.delete(existing);
     }

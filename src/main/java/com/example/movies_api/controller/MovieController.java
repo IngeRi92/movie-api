@@ -1,9 +1,11 @@
 package com.example.movies_api.controller;
 
+import java.net.URI;
 import java.util.Set;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.example.movies_api.entity.Actor;
@@ -27,8 +29,7 @@ public class MovieController {
             @RequestParam(required = false) Long genre,
             @RequestParam(required = false) Integer year,
             @RequestParam(required = false) Long actor,
-            Pageable pageable
-    ) {
+            Pageable pageable) {
         return movieService.getAllFiltered(genre, year, actor, pageable);
     }
 
@@ -38,21 +39,18 @@ public class MovieController {
     }
 
     @PostMapping
-    public Movie create(@Valid @RequestBody Movie body) {
-        return movieService.create(body);
-    }
+    public ResponseEntity<Movie> create(@Valid @RequestBody Movie body) {
+        Movie created = movieService.create(body);
+        return ResponseEntity
+            .created(URI.create("/api/movies/" + created.getId()))
+            .body(created);
+}
 
     @PatchMapping("/{movieId}")
     public Movie patch(
             @PathVariable Long movieId,
-            @Valid @RequestBody MovieService.MoviePatchRequest body
-    ) {
+            @Valid @RequestBody MovieService.MoviePatchRequest body) {
         return movieService.patch(movieId, body);
-    }
-
-    @DeleteMapping("/{movieId}")
-    public void delete(@PathVariable Long movieId) {
-        movieService.delete(movieId);
     }
 
     @GetMapping("/search")
@@ -70,8 +68,11 @@ public class MovieController {
         movieService.addActor(movieId, actorId);
     }
 
-    @DeleteMapping("/{movieId}/actors/{actorId}")
-    public void removeActor(@PathVariable Long movieId, @PathVariable Long actorId) {
-        movieService.removeActor(movieId, actorId);
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(
+                    @PathVariable Long id,
+                    @RequestParam(defaultValue = "false") boolean force) {
+        movieService.delete(id, force);
+        return ResponseEntity.noContent().build();
     }
 }

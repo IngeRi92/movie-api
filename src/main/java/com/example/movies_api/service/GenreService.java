@@ -45,7 +45,7 @@ public class GenreService {
         return genreRepository.save(existing);
     }
 
-    public void delete(Long id) {
+    public void delete(Long id, boolean force) {
         Genre existing = getById(id);
         genreRepository.delete(existing);
     }
