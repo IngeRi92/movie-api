@@ -36,6 +36,15 @@ public class GenreService {
         return genreRepository.save(existing);
     }
 
+    public Genre patchName(Long id, String name) {
+        if (name == null) {
+            throw new IllegalArgumentException("name must not be null");
+        }
+        Genre existing = getById(id);
+        existing.setName(name);
+        return genreRepository.save(existing);
+    }
+
     public void delete(Long id) {
         Genre existing = getById(id);
         genreRepository.delete(existing);

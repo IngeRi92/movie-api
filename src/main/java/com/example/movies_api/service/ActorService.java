@@ -1,5 +1,6 @@
 package com.example.movies_api.service;
 
+import java.time.LocalDate;
 import java.util.Set;
 
 import org.springframework.data.domain.Page;
@@ -44,6 +45,13 @@ public class ActorService {
         Actor existing = getById(id);
         existing.setName(updated.getName());
         existing.setBirthDate(updated.getBirthDate());
+        return actorRepository.save(existing);
+    }
+
+    public Actor patch(Long id, String name, LocalDate birthDate) {
+        Actor existing = getById(id);
+        if (name != null) existing.setName(name);
+        if (birthDate != null) existing.setBirthDate(birthDate);
         return actorRepository.save(existing);
     }
 

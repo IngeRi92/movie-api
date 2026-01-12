@@ -10,7 +10,7 @@ Base path: `/api`
   - pagination: `page`, `size`
 - GET    `/api/movies/{movieId}`
 - POST   `/api/movies`
-- PUT    `/api/movies/{movieId}`
+- PATCH  `/api/movies/{movieId}`
 - DELETE `/api/movies/{movieId}`
 
 ### Search
@@ -30,7 +30,7 @@ Base path: `/api`
   - pagination: `page`, `size`
 - GET    `/api/actors/{actorId}`
 - POST   `/api/actors`
-- PUT    `/api/actors/{actorId}`
+- PATCH  `/api/actors/{actorId}`
 - DELETE `/api/actors/{actorId}`
 
 ## Genres
@@ -40,5 +40,5 @@ Base path: `/api`
   - pagination: `page`, `size`
 - GET    `/api/genres/{genreId}`
 - POST   `/api/genres`
-- PUT    `/api/genres/{genreId}`
+- PATCH  `/api/genres/{genreId}`
 - DELETE `/api/genres/{genreId}`

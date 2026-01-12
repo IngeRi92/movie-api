@@ -5,6 +5,9 @@ import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import com.example.movies_api.entity.Actor;
 import com.example.movies_api.entity.Movie;
 import com.example.movies_api.exception.ResourceNotFoundException;
@@ -72,6 +75,20 @@ public class MovieService {
         return movieRepository.save(existing);
     }
 
+    public Movie patch(Long id, MoviePatchRequest patch){
+        Movie existing = getById(id);
+        if(patch.title() !=null){
+            existing.setTitle(patch.title());
+        }
+        if (patch.releaseYear() != null){
+            existing.setReleaseYear(patch.releaseYear());
+        }
+        if(patch.duration() != null){
+            existing.setDuration(patch.duration());
+        }
+        return movieRepository.save(existing);
+    }
+
     public Set<Actor> getActors(Long movieId) {
         Movie movie = getById(movieId);
         return movie.getActors();
@@ -96,6 +113,14 @@ public class MovieService {
     public void delete(Long id){
         Movie existing = getById(id);
         movieRepository.delete(existing);
+    }
+
+    public record MoviePatchRequest(
+            @Size(max = 200) String title,
+            @Min(1) Integer releaseYear,
+            @Min(1) Integer duration
+    ){
+
     }
 
 }
