@@ -5,24 +5,30 @@ import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import com.example.movies_api.entity.Actor;
+import com.example.movies_api.entity.Genre;
 import com.example.movies_api.entity.Movie;
 import com.example.movies_api.exception.ResourceNotFoundException;
 import com.example.movies_api.repository.ActorRepository;
+import com.example.movies_api.repository.GenreRepository;
 import com.example.movies_api.repository.MovieRepository;
+import com.example.movies_api.exception.BadRequestException;
 
 @Service
 public class MovieService {
     
     private final MovieRepository movieRepository;
     private final ActorRepository actorRepository;
+    private final GenreRepository genreRepository;
 
-    public MovieService(MovieRepository movieRepository, ActorRepository actorRepository){
+    public MovieService(MovieRepository movieRepository, ActorRepository actorRepository, GenreRepository genreRepository){
         this.movieRepository = movieRepository;
         this.actorRepository = actorRepository;
+        this.genreRepository = genreRepository;
     }
 
     public Movie create(Movie movie){
@@ -75,18 +81,40 @@ public class MovieService {
         return movieRepository.save(existing);
     }
 
+    @Transactional
     public Movie patch(Long id, MoviePatchRequest patch){
-        Movie existing = getById(id);
+        Movie movie = movieRepository.findById(id)
+                                    .orElseThrow(()->new ResourceNotFoundException("Movie not found with id " +id));
         if(patch.title() !=null){
-            existing.setTitle(patch.title());
+            movie.setTitle(patch.title());
         }
         if (patch.releaseYear() != null){
-            existing.setReleaseYear(patch.releaseYear());
+            movie.setReleaseYear(patch.releaseYear());
         }
         if(patch.duration() != null){
-            existing.setDuration(patch.duration());
+            movie.setDuration(patch.duration());
         }
-        return movieRepository.save(existing);
+        if (patch.genreIds() != null){
+            for(var g: Set.copyOf(movie.getGenres())){
+                movie.removeGenre(g);
+            }
+            for(Long gid: patch.genreIds()){
+                Genre g = genreRepository.findById(gid)
+                                        .orElseThrow(()->new ResourceNotFoundException("Genre not found with id " + gid));
+                movie.addGenre(g);                        
+            }
+        }
+        if (patch.actorIds()!=null){
+            for (var a : Set.copyOf(movie.getActors())){
+                movie.removeActor(a);
+            }
+            for(Long aid :patch.actorIds()){
+                Actor a = actorRepository.findById(aid)
+                                        .orElseThrow(()-> new ResourceNotFoundException("Actor not found with id " +aid));
+                movie.addActor(a);
+            }
+        }
+        return movieRepository.save(movie);
     }
 
     public Set<Actor> getActors(Long movieId) {
@@ -110,17 +138,36 @@ public class MovieService {
         movieRepository.save(movie);
     }
 
+    @Transactional
     public void delete(Long id, boolean force){
-        Movie existing = getById(id);
-        movieRepository.delete(existing);
+        Movie movie = movieRepository.findById(id)
+                                    .orElseThrow(()-> new ResourceNotFoundException("Movie not found with id " +id));
+        int genreCount = movie.getGenres().size();
+        int actorCount = movie.getActors().size();
+        if(!force && (genreCount>0 ||actorCount>0)){
+            throw new BadRequestException(
+                "Cannot delete movie " + movie.getTitle() + " because it has"
+                + genreCount + " asociated genres and " + actorCount + " associated actors."
+            );
+        }
+        if(force){
+            for(var g: Set.copyOf(movie.getGenres())){
+                movie.removeGenre(g);
+            }
+            for(var a: Set.copyOf(movie.getActors())){
+                movie.removeActor(a);
+            }
+            movieRepository.save(movie);
+        }
+        movieRepository.delete(movie);
     }
 
     public record MoviePatchRequest(
             @Size(max = 200) String title,
             @Min(1) Integer releaseYear,
-            @Min(1) Integer duration
-    ){
-
-    }
+            @Min(1) Integer duration,
+            Set<Long> genreIds,
+            Set<Long> actorIds
+    ){}
 
 }

@@ -6,10 +6,12 @@ import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.movies_api.entity.Actor;
 import com.example.movies_api.entity.Movie;
 import com.example.movies_api.exception.ResourceNotFoundException;
+import com.example.movies_api.exception.BadRequestException;
 import com.example.movies_api.repository.ActorRepository;
 
 @Service
@@ -60,8 +62,21 @@ public class ActorService {
         return actor.getMovies();
     }
 
+    @Transactional
     public void delete(Long id, boolean force) {
-        Actor existing = getById(id);
-        actorRepository.delete(existing);
+        Actor actor = actorRepository.findById(id)
+                                    .orElseThrow(()->new ResourceNotFoundException("Actor not found with id " +id));
+        int movieCount = actor.getMovies().size();
+        if (!force && movieCount >0){
+            throw new BadRequestException(
+                "Unable to delete actor " + actor.getName() + " as they are associated with " + movieCount + " movies"
+            );
+        }
+        if(force){
+            for (var m: Set.copyOf(actor.getMovies())){
+                m.removeActor(actor);
+            }
+        }
+        actorRepository.delete(actor);
     }
 }

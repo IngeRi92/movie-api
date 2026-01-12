@@ -60,4 +60,24 @@ public class Movie {
     public void setTitle(String title){this.title=title;}
     public void setReleaseYear(Integer releaseYear) {this.releaseYear=releaseYear;}
     public void setDuration(Integer duration){this.duration=duration;}
+
+    public void addGenre(Genre genre){
+        this.genres.add(genre);
+        genre.getMovies().add(this);
+    }
+
+    public void removeGenre(Genre genre){
+        this.genres.remove(genre);
+        genre.getMovies().remove(this);
+    }
+
+    public void addActor(Actor actor){
+        this.actors.add(actor);
+        actor.getMovies().add(this);
+    }
+
+    public void removeActor(Actor actor){
+        this.actors.remove(actor);
+        actor.getMovies().remove(this);
+    }
 }

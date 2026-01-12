@@ -1,5 +1,11 @@
 package com.example.movies_api.entity;
 
+import java.util.HashSet;
+import java.util.Set;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -22,6 +28,10 @@ public class Genre {
     @Column(nullable = false, unique = true)
     private String name;
 
+    @ManyToMany(mappedBy = "genres")
+    @JsonIgnore
+    private Set<Movie> movies = new HashSet<>();
+
     protected Genre() {
         // JPA
     }
@@ -36,6 +46,10 @@ public class Genre {
 
     public String getName() {
         return name;
+    }
+
+    public Set<Movie> getMovies() {
+        return movies;
     }
 
     public void setName(String name) {

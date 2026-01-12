@@ -1,10 +1,14 @@
 package com.example.movies_api.service;
 
+import java.util.Set;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.movies_api.entity.Genre;
+import com.example.movies_api.exception.BadRequestException;
 import com.example.movies_api.exception.ResourceNotFoundException;
 import com.example.movies_api.repository.GenreRepository;
 
@@ -45,8 +49,21 @@ public class GenreService {
         return genreRepository.save(existing);
     }
 
+    @Transactional
     public void delete(Long id, boolean force) {
-        Genre existing = getById(id);
-        genreRepository.delete(existing);
+        Genre genre = genreRepository.findById(id)
+                                    .orElseThrow(()->new ResourceNotFoundException("Genre not found with id " +id));
+        int movieCount = genre.getMovies().size();
+        if(!force && movieCount > 0){
+            throw new BadRequestException(
+                "Cannot delete genre " + genre.getName() + " beacaue it has " + movieCount + " associated movies."
+            );
+        }
+        if (force){
+            for (var m: Set.copyOf(genre.getMovies())){
+                m.removeGenre(genre);
+            }
+        }
+        genreRepository.delete(genre);
     }
 }
