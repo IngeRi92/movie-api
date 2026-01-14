@@ -7,16 +7,17 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.Size;
 import com.example.movies_api.entity.Actor;
 import com.example.movies_api.entity.Genre;
 import com.example.movies_api.entity.Movie;
+import com.example.movies_api.exception.BadRequestException;
 import com.example.movies_api.exception.ResourceNotFoundException;
 import com.example.movies_api.repository.ActorRepository;
 import com.example.movies_api.repository.GenreRepository;
 import com.example.movies_api.repository.MovieRepository;
-import com.example.movies_api.exception.BadRequestException;
+
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 
 @Service
 public class MovieService {
@@ -40,17 +41,41 @@ public class MovieService {
     }
 
     public Page<Movie> getAllFiltered(Long genreId, Integer year, Long actorId, Pageable pageable) {
-        if (genreId != null) {
-            return getByGenre(genreId, pageable);
-        }
-        if (year != null) {
-            return getByReleaseYear(year, pageable);
-        }
-        if (actorId != null) {
-            return getByActor(actorId, pageable);
-        }
-        return getAll(pageable);
+
+    int filters = 0;
+    if (genreId != null) filters++;
+    if (year != null) filters++;
+    if (actorId != null) filters++;
+
+    if (filters > 1) {
+        throw new BadRequestException(
+            "Use only one filter at a time: genre, year, or actor."
+        );
     }
+
+    if (genreId != null) {
+        if (!genreRepository.existsById(genreId)) {
+            throw new ResourceNotFoundException("Genre not found with id " + genreId);
+        }
+        return getByGenre(genreId, pageable);
+    }
+
+    if (year != null) {
+    if (year < 1888) {
+        throw new BadRequestException("Invalid year. Use a realistic release year.");
+    }
+        return getByReleaseYear(year, pageable);
+    }
+
+    if (actorId != null) {
+        if (!actorRepository.existsById(actorId)) {
+            throw new ResourceNotFoundException("Actor not found with id " + actorId);
+        }
+        return getByActor(actorId, pageable);
+    }
+
+    return getAll(pageable);
+}
 
     public Movie getById(Long id){
         return movieRepository.findById(id)
@@ -69,9 +94,13 @@ public class MovieService {
         return movieRepository.findDistinctByActorId(actorId, pageable);
     }
 
-    public Page<Movie> searchByTitle(String title, Pageable pageable){
-        return movieRepository.findByTitleContainingIgnoreCase(title, pageable);
+    public Page<Movie> searchByTitle(String title, Pageable pageable) {
+    if (title == null || title.isBlank()) {
+        throw new BadRequestException("Query parameter 'title' is required.");
     }
+    return movieRepository.findByTitleContainingIgnoreCase(title.trim(), pageable);
+    }
+
 
     public Movie update(Long id, Movie updated) {
         Movie existing = getById(id);
@@ -146,8 +175,9 @@ public class MovieService {
         int actorCount = movie.getActors().size();
         if(!force && (genreCount>0 ||actorCount>0)){
             throw new BadRequestException(
-                "Cannot delete movie " + movie.getTitle() + " because it has"
-                + genreCount + " asociated genres and " + actorCount + " associated actors."
+                "Cannot delete movie '" + movie.getTitle() + "' because it has " +
+                    genreCount + " associated genres and " +
+                    actorCount + " associated actors. Use ?force=true to detach relations and delete."
             );
         }
         if(force){
