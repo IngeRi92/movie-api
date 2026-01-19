@@ -76,6 +76,8 @@ INSERT INTO movie_actors (movie_id, actor_id) VALUES
 (1,9),
 (2,12),
 (3,4),
+(4,10),
+(5,3),
 (6,1),(6,8),
 (7,2),
 (8,6),(8,9),
