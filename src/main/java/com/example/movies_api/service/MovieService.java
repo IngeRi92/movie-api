@@ -79,7 +79,7 @@ public class MovieService {
 
     public Movie getById(Long id){
         return movieRepository.findById(id)
-                            .orElseThrow(() -> new ResourceNotFoundException("Movie not found: " + id));
+                            .orElseThrow(() -> new ResourceNotFoundException("Movie not found with id: " + id));
     }
 
     public Page<Movie> getByGenre(Long genreId, Pageable pageable){
@@ -99,15 +99,6 @@ public class MovieService {
         throw new BadRequestException("Query parameter 'title' is required.");
     }
     return movieRepository.findByTitleContainingIgnoreCase(title.trim(), pageable);
-    }
-
-
-    public Movie update(Long id, Movie updated) {
-        Movie existing = getById(id);
-        existing.setTitle(updated.getTitle());
-        existing.setReleaseYear(updated.getReleaseYear());
-        existing.setDuration(updated.getDuration());
-        return movieRepository.save(existing);
     }
 
     @Transactional
@@ -154,7 +145,7 @@ public class MovieService {
     public void addActor(Long movieId, Long actorId) {
         Movie movie = getById(movieId);
         Actor actor = actorRepository.findById(actorId)
-                .orElseThrow(() -> new ResourceNotFoundException("Actor not found: " + actorId));
+                .orElseThrow(() -> new ResourceNotFoundException("Actor not found with id " + actorId));
         movie.getActors().add(actor);
         movieRepository.save(movie);
     }
@@ -162,7 +153,7 @@ public class MovieService {
     public void removeActor(Long movieId, Long actorId) {
         Movie movie = getById(movieId);
         Actor actor = actorRepository.findById(actorId)
-                .orElseThrow(() -> new ResourceNotFoundException("Actor not found: " + actorId));
+                .orElseThrow(() -> new ResourceNotFoundException("Actor not found with id: " + actorId));
         movie.getActors().remove(actor);
         movieRepository.save(movie);
     }
