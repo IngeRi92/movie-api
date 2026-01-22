@@ -144,3 +144,14 @@ The API has been tested using Postman.
 The Postman collection is located in the `postman` directory.
 
 ---
+
+## Bonus: Simple Frontend View (Optional)
+
+As a small bonus feature, the project includes a very simple frontend view to visualize the data stored in the database.
+A static HTML page is provided under: src/main/resources/static/index.html
+When the application is running (mvnw spring-boot:run), this page can be accessed in a browser at: http://localhost:8080/
+
+Notes: 
+- This frontend is intentionally simple and framework-free.
+- It does not affect or modify the default API behavior in any way.
+- Frontend development is not a core part of this assignment and will be covered separately in later coursework.

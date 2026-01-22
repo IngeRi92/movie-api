@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="et">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Movies API - Mini UI</title>
+  <style>
+    body { font-family: system-ui, Arial; margin: 24px; }
+    header { display:flex; gap:12px; align-items:center; flex-wrap: wrap; }
+    input, select, button { padding: 8px 10px; font-size: 14px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 16px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background: #f5f5f5; }
+    .muted { color: #666; font-size: 13px; }
+    .error { color: #b00020; margin-top: 12px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Movies API - Mini UI</h1>
+  <p class="muted">Lihtne vaade filmide otsimiseks ja sirvimiseks (bonus). Kasutab REST endpointe.</p>
+
+  <header>
+    <label>
+      Vaade:
+      <select id="view">
+        <option value="movies">Movies</option>
+        <option value="genres">Genres</option>
+        <option value="actors">Actors</option>
+      </select>
+    </label>
+
+    <label>
+      Otsi pealkirja järgi:
+      <input id="title" placeholder="nt matrix" />
+    </label>
+
+    <label>
+      Genre ID:
+      <input id="genre" type="number" min="1" placeholder="nt 4" style="width:110px;" />
+    </label>
+
+    <label>
+      Aasta:
+      <input id="year" type="number" min="1888" placeholder="nt 2015" style="width:110px;" />
+    </label>
+
+    <label>
+      Actor ID:
+      <input id="actor" type="number" min="1" placeholder="nt 8" style="width:110px;" />
+    </label>
+
+    <label>
+      Page:
+      <input id="page" type="number" min="0" value="0" style="width:80px;" />
+    </label>
+
+    <label>
+      Size:
+      <input id="size" type="number" min="1" max="100" value="10" style="width:80px;" />
+    </label>
+
+    <button id="load">Lae</button>
+  </header>
+
+  <div id="error" class="error"></div>
+  <div id="meta" class="muted"></div>
+  <div id="table"></div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function qs(params) {
+    const sp = new URLSearchParams();
+    Object.entries(params).forEach(([k,v]) => {
+      if (v !== undefined && v !== null && String(v).trim() !== "") sp.set(k, v);
+    });
+    return sp.toString();
+  }
+
+  function renderTable(columns, rows) {
+    const thead = `<thead><tr>${columns.map(c => `<th>${c}</th>`).join("")}</tr></thead>`;
+    const tbody = `<tbody>${
+      rows.map(r => `<tr>${columns.map(c => `<td>${(r[c] ?? "")}</td>`).join("")}</tr>`).join("")
+    }</tbody>`;
+    return `<table>${thead}${tbody}</table>`;
+  }
+
+  async function loadData() {
+    $("error").textContent = "";
+    $("meta").textContent = "";
+    $("table").innerHTML = "";
+
+    const view = $("view").value;
+    const page = $("page").value;
+    const size = $("size").value;
+
+    const title = $("title").value.trim();
+    const genre = $("genre").value.trim();
+    const year  = $("year").value.trim();
+    const actor = $("actor").value.trim();
+
+    let url = "";
+    if (view === "movies") {
+      if (title) {
+        url = `/api/movies/search?` + qs({ title, page, size });
+      } else {
+        // filter reegel: ainult üks genre/year/actor korraga
+        url = `/api/movies?` + qs({ genre, year, actor, page, size });
+      }
+    } else if (view === "genres") {
+      url = `/api/genres?` + qs({ page, size });
+    } else {
+      url = `/api/actors?` + qs({ page, size });
+    }
+
+    try {
+      const res = await fetch(url);
+      const contentType = res.headers.get("content-type") || "";
+
+      if (!res.ok) {
+        const bodyText = contentType.includes("application/json") ? JSON.stringify(await res.json(), null, 2) : await res.text();
+        throw new Error(`${res.status} ${res.statusText}\n${bodyText}`);
+      }
+
+      const data = await res.json();
+
+      // Spring Data Page struktuur: content + pageable info
+      const rows = data.content ?? data; 
+      if (data.content) {
+        $("meta").textContent = `Leht ${data.number} / kokku lehti ${data.totalPages} | totalElements=${data.totalElements}`;
+      }
+
+      if (!Array.isArray(rows) || rows.length === 0) {
+        $("table").innerHTML = "<p class='muted'>Tulemusi ei leitud.</p>";
+        return;
+      }
+
+      // valime veerud vastavalt vaatele
+      if (view === "movies") {
+        $("table").innerHTML = renderTable(["id","title","releaseYear","duration"], rows);
+      } else if (view === "genres") {
+        $("table").innerHTML = renderTable(["id","name"], rows);
+      } else {
+        $("table").innerHTML = renderTable(["id","name","birthDate"], rows);
+      }
+    } catch (e) {
+      $("error").textContent = e.message || String(e);
+    }
+  }
+
+  $("load").addEventListener("click", loadData);
+  // auto-load
+  loadData();
+</script>
+
+</body>
+</html>
