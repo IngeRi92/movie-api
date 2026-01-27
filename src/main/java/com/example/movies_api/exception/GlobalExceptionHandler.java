@@ -54,6 +54,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse handleNotReadable(HttpMessageNotReadableException ex) {
+        String message = ex.getMessage();
+        if (message != null && message.contains("id")) {
+            return new ErrorResponse("Field 'id' is read-only and cannot be set", null);
+        }
         return new ErrorResponse("Malformed JSON request", null);
     }
 
