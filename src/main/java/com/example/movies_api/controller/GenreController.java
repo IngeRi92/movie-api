@@ -3,6 +3,7 @@ package com.example.movies_api.controller;
 import java.net.URI;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -25,7 +26,20 @@ public class GenreController {
     }
 
     @GetMapping
-    public Page<Genre> getAll(Pageable pageable) {
+    public Page<Genre> getAll(@RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+
+        if (page < 0) {
+            throw new IllegalArgumentException("Page number cannot be negative");
+        }
+        if (size < 1) {
+            throw new IllegalArgumentException("Page size must be at least 1");
+        }
+        if (size > 1000) {
+            throw new IllegalArgumentException("Page size cannot exceed 1000");
+        }
+
+        Pageable pageable = PageRequest.of(page, size);
         return genreService.getAll(pageable);
     }
 
