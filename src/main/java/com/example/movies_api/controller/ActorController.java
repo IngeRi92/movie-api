@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.*;
 import com.example.movies_api.entity.Actor;
 import com.example.movies_api.entity.Movie;
 import com.example.movies_api.service.ActorService;
+
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
@@ -53,11 +55,18 @@ public class ActorController {
 
     // POST /api/actors
     @PostMapping
-    public ResponseEntity<Actor> create(@Valid @RequestBody Actor body) {
-        Actor created = actorService.create(body);
-        return ResponseEntity
-                .created(URI.create("/api/actors/" + created.getId()))
-                .body(created);
+    public ResponseEntity<Actor> create(@Valid @RequestBody ActorCreateRequest body) {
+        LocalDate date = null;
+        if (body.birthDate() != null) {
+            try {
+                date = LocalDate.parse(body.birthDate());
+            } catch (DateTimeParseException e) {
+                throw new IllegalArgumentException("Invalid date format. Use ISO 8601 format (YYYY-MM-DD)");
+            }
+        }
+        Actor actor = new Actor(body.name(), date);
+        actor = actorService.create(actor);
+        return ResponseEntity.created(URI.create("/api/actors/" + actor.getId())).body(actor);
     }
 
     // PATCH /api/actors/{id}
@@ -97,4 +106,13 @@ public class ActorController {
 
     }
 
+    public record ActorCreateRequest(
+            @NotBlank
+            @Size(min = 2, max = 80)
+            String name,
+            @Pattern(regexp = "\\d{4}-\\d{2}-\\d{2}", message = "Invalid date format. Use ISO 8601 format (YYYY-MM-DD)")
+            String birthDate
+            ) {
+
+    }
 }
