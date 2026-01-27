@@ -21,116 +21,122 @@ import jakarta.validation.constraints.Size;
 
 @Service
 public class MovieService {
-    
+
     private final MovieRepository movieRepository;
     private final ActorRepository actorRepository;
     private final GenreRepository genreRepository;
 
-    public MovieService(MovieRepository movieRepository, ActorRepository actorRepository, GenreRepository genreRepository){
+    public MovieService(MovieRepository movieRepository, ActorRepository actorRepository, GenreRepository genreRepository) {
         this.movieRepository = movieRepository;
         this.actorRepository = actorRepository;
         this.genreRepository = genreRepository;
     }
 
-    public Movie create(Movie movie){
+    public Movie create(Movie movie) {
         return movieRepository.save(movie);
     }
 
-    public Page<Movie> getAll(Pageable pageable){
+    public Page<Movie> getAll(Pageable pageable) {
         return movieRepository.findAll(pageable);
     }
 
     public Page<Movie> getAllFiltered(Long genreId, Integer year, Long actorId, Pageable pageable) {
 
-    int filters = 0;
-    if (genreId != null) filters++;
-    if (year != null) filters++;
-    if (actorId != null) filters++;
-
-    if (filters > 1) {
-        throw new BadRequestException(
-            "Use only one filter at a time: genre, year, or actor."
-        );
-    }
-
-    if (genreId != null) {
-        if (!genreRepository.existsById(genreId)) {
-            throw new ResourceNotFoundException("Genre not found with id " + genreId);
+        int filters = 0;
+        if (genreId != null) {
+            filters++;
         }
-        return getByGenre(genreId, pageable);
-    }
-
-    if (year != null) {
-    if (year < 1888) {
-        throw new BadRequestException("Invalid year. Use a realistic release year.");
-    }
-        return getByReleaseYear(year, pageable);
-    }
-
-    if (actorId != null) {
-        if (!actorRepository.existsById(actorId)) {
-            throw new ResourceNotFoundException("Actor not found with id " + actorId);
+        if (year != null) {
+            filters++;
         }
-        return getByActor(actorId, pageable);
+        if (actorId != null) {
+            filters++;
+        }
+
+        if (filters > 1) {
+            throw new BadRequestException(
+                    "Use only one filter at a time: genre, year, or actor."
+            );
+        }
+
+        if (genreId != null) {
+            if (!genreRepository.existsById(genreId)) {
+                throw new ResourceNotFoundException("Genre not found with id " + genreId);
+            }
+            return getByGenre(genreId, pageable);
+        }
+
+        if (year != null) {
+            if (year < 1888) {
+                throw new BadRequestException("Invalid year. Use a realistic release year.");
+            }
+            return getByReleaseYear(year, pageable);
+        }
+
+        if (actorId != null) {
+            if (!actorRepository.existsById(actorId)) {
+                throw new ResourceNotFoundException("Actor not found with id " + actorId);
+            }
+            return getByActor(actorId, pageable);
+        }
+
+        return getAll(pageable);
     }
 
-    return getAll(pageable);
-}
-
-    public Movie getById(Long id){
+    public Movie getById(Long id) {
         return movieRepository.findById(id)
-                            .orElseThrow(() -> new ResourceNotFoundException("Movie not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Movie not found with id: " + id));
     }
 
-    public Page<Movie> getByGenre(Long genreId, Pageable pageable){
+    public Page<Movie> getByGenre(Long genreId, Pageable pageable) {
         return movieRepository.findDistinctByGenres_Id(genreId, pageable);
     }
 
-    public Page<Movie> getByReleaseYear(Integer year, Pageable pageable){
+    public Page<Movie> getByReleaseYear(Integer year, Pageable pageable) {
         return movieRepository.findByReleaseYear(year, pageable);
     }
 
-    public Page<Movie> getByActor(Long actorId, Pageable pageable){
+    public Page<Movie> getByActor(Long actorId, Pageable pageable) {
         return movieRepository.findDistinctByActorId(actorId, pageable);
     }
 
     public Page<Movie> searchByTitle(String title, Pageable pageable) {
-    if (title == null || title.isBlank()) {
-        throw new BadRequestException("Query parameter 'title' is required.");
-    }
-    return movieRepository.findByTitleContainingIgnoreCase(title.trim(), pageable);
+        if (title == null || title.isBlank()) {
+            throw new BadRequestException("Query parameter 'title' is required.");
+        }
+        return movieRepository.findByTitleContainingIgnoreCase(title.trim(), pageable);
     }
 
     @Transactional
-    public Movie patch(Long id, MoviePatchRequest patch){
+    public Movie patch(Long id, MoviePatchRequest patch) {
         Movie movie = movieRepository.findById(id)
-                                    .orElseThrow(()->new ResourceNotFoundException("Movie not found with id " +id));
-        if(patch.title() !=null){
+                .orElseThrow(() -> new ResourceNotFoundException("Movie not found with id " + id));
+        if (patch.title() != null) {
             movie.setTitle(patch.title());
         }
-        if (patch.releaseYear() != null){
+        if (patch.releaseYear() != null) {
             movie.setReleaseYear(patch.releaseYear());
         }
-        if(patch.duration() != null){
+        if (patch.duration() != null) {
             movie.setDuration(patch.duration());
         }
-        if (patch.genreIds() != null){
-            for(var g: Set.copyOf(movie.getGenres())){
+        if (patch.genreIds() != null) {
+            for (var g : Set.copyOf(movie.getGenres())) {
                 movie.removeGenre(g);
             }
-            for(Long gid: patch.genreIds()){
+            for (Long gid : patch.genreIds()) {
                 Genre g = genreRepository.findById(gid)
-                                        .orElseThrow(()->new ResourceNotFoundException("Genre not found with id " + gid));
-                movie.addGenre(g);                        
+                        .orElseThrow(() -> new ResourceNotFoundException("Genre not found with id " + gid));
+                movie.addGenre(g);
             }
         }
-        if (patch.actorIds()!=null){
-            for (var a : Set.copyOf(movie.getActors())){
+        if (patch.actorIds() != null) {
+            for (var a : Set.copyOf(movie.getActors())) {
                 movie.removeActor(a);
             }
-            for(Long aid :patch.actorIds()){
+            for (Long aid : patch.actorIds()) {
                 Actor a = actorRepository.findById(aid)
-                                        .orElseThrow(()-> new ResourceNotFoundException("Actor not found with id " +aid));
+                        .orElseThrow(() -> new ResourceNotFoundException("Actor not found with id " + aid));
                 movie.addActor(a);
             }
         }
@@ -159,23 +165,23 @@ public class MovieService {
     }
 
     @Transactional
-    public void delete(Long id, boolean force){
+    public void delete(Long id, boolean force) {
         Movie movie = movieRepository.findById(id)
-                                    .orElseThrow(()-> new ResourceNotFoundException("Movie not found with id " +id));
+                .orElseThrow(() -> new ResourceNotFoundException("Movie not found with id " + id));
         int genreCount = movie.getGenres().size();
         int actorCount = movie.getActors().size();
-        if(!force && (genreCount>0 ||actorCount>0)){
+        if (!force && (genreCount > 0 || actorCount > 0)) {
             throw new BadRequestException(
-                "Cannot delete movie '" + movie.getTitle() + "' because it has " +
-                    genreCount + " associated genres and " +
-                    actorCount + " associated actors. Use ?force=true to detach relations and delete."
+                    "Cannot delete movie '" + movie.getTitle() + "' because it has "
+                    + genreCount + " associated genres and "
+                    + actorCount + " associated actors. Use ?force=true to detach relations and delete."
             );
         }
-        if(force){
-            for(var g: Set.copyOf(movie.getGenres())){
+        if (force) {
+            for (var g : Set.copyOf(movie.getGenres())) {
                 movie.removeGenre(g);
             }
-            for(var a: Set.copyOf(movie.getActors())){
+            for (var a : Set.copyOf(movie.getActors())) {
                 movie.removeActor(a);
             }
             movieRepository.save(movie);
@@ -189,6 +195,8 @@ public class MovieService {
             @Min(1) Integer duration,
             Set<Long> genreIds,
             Set<Long> actorIds
-    ){}
+            ) {
+
+    }
 
 }

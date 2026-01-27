@@ -44,8 +44,8 @@ public class ActorController {
     public ResponseEntity<Actor> create(@Valid @RequestBody Actor body) {
         Actor created = actorService.create(body);
         return ResponseEntity
-            .created(URI.create("/api/actors/" + created.getId()))
-            .body(created);
+                .created(URI.create("/api/actors/" + created.getId()))
+                .body(created);
     }
 
     // PATCH /api/actors/{id}
@@ -72,7 +72,8 @@ public class ActorController {
     public record ActorPatchRequest(
             @Size(min = 2, max = 80) String name,
             @Past LocalDate birthDate
-    ) {
+            ) {
+
     }
 
 }

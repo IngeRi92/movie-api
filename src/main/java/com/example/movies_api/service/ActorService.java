@@ -52,8 +52,12 @@ public class ActorService {
 
     public Actor patch(Long id, String name, LocalDate birthDate) {
         Actor existing = getById(id);
-        if (name != null) existing.setName(name);
-        if (birthDate != null) existing.setBirthDate(birthDate);
+        if (name != null) {
+            existing.setName(name);
+        }
+        if (birthDate != null) {
+            existing.setBirthDate(birthDate);
+        }
         return actorRepository.save(existing);
     }
 
@@ -65,15 +69,15 @@ public class ActorService {
     @Transactional
     public void delete(Long id, boolean force) {
         Actor actor = actorRepository.findById(id)
-                                    .orElseThrow(()->new ResourceNotFoundException("Actor not found with id " +id));
+                .orElseThrow(() -> new ResourceNotFoundException("Actor not found with id " + id));
         int movieCount = actor.getMovies().size();
-        if (!force && movieCount >0){
+        if (!force && movieCount > 0) {
             throw new BadRequestException(
-                "Unable to delete actor " + actor.getName() + " as they are associated with " + movieCount + " movies"
+                    "Unable to delete actor " + actor.getName() + " as they are associated with " + movieCount + " movies"
             );
         }
-        if(force){
-            for (var m: Set.copyOf(actor.getMovies())){
+        if (force) {
+            for (var m : Set.copyOf(actor.getMovies())) {
                 m.removeActor(actor);
             }
         }

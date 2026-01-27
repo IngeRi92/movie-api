@@ -36,12 +36,12 @@ public class GenreController {
 
     @PostMapping
     public ResponseEntity<Genre> create(@Valid @RequestBody Genre body) {
-    Genre created = genreService.create(body);
+        Genre created = genreService.create(body);
 
-    return ResponseEntity
-            .created(URI.create("/api/genres/" + created.getId()))
-            .body(created);
-}
+        return ResponseEntity
+                .created(URI.create("/api/genres/" + created.getId()))
+                .body(created);
+    }
 
     @PatchMapping("/{genreId}")
     public Genre patch(@PathVariable Long genreId, @Valid @RequestBody GenrePatchRequest body) {
@@ -50,7 +50,7 @@ public class GenreController {
 
     @DeleteMapping("/{genreId}")
     public ResponseEntity<Void> delete(@PathVariable Long genreId,
-                                   @RequestParam(defaultValue = "false") boolean force) {
+            @RequestParam(defaultValue = "false") boolean force) {
         genreService.delete(genreId, force);
         return ResponseEntity.noContent().build();
     }
@@ -59,7 +59,8 @@ public class GenreController {
             @NotBlank
             @Size(min = 2, max = 80)
             String name
-    ) {
+            ) {
+
     }
 
 }

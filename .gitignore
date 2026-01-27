@@ -31,5 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+TASK.md
+Testing.pdf
 # Local SQLite database
 movies.db

@@ -44,6 +44,7 @@ public class GlobalExceptionHandler {
     public ErrorResponse handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
         return new ErrorResponse("Invalid parameter: " + ex.getName(), null);
     }
+
     @ExceptionHandler(MissingServletRequestParameterException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse handleMissingParam(MissingServletRequestParameterException ex) {
@@ -57,18 +58,19 @@ public class GlobalExceptionHandler {
     }
 
     public record ErrorResponse(String message, Map<String, String> fieldErrors) {
+
     }
 
     @ExceptionHandler(BadRequestException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse handleBadRequest(BadRequestException ex) {
         return new ErrorResponse(ex.getMessage(), null);
-    }   
+    }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public ErrorResponse handleDataIntegrity(DataIntegrityViolationException ex) {
-       return new ErrorResponse("Database constraint violated (maybe duplicate value).", null);
+        return new ErrorResponse("Database constraint violated (maybe duplicate value).", null);
     }
 
     @ExceptionHandler(Exception.class)
@@ -82,6 +84,7 @@ public class GlobalExceptionHandler {
     public ErrorResponse handleHibernateConstraint(ConstraintViolationException ex) {
         return new ErrorResponse("Database constraint violated (maybe duplicate value).", null);
     }
+
     @ExceptionHandler(JpaSystemException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public ErrorResponse handleJpaSystem(JpaSystemException ex) {

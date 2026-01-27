@@ -34,49 +34,74 @@ public class Movie {
 
     @ManyToMany
     @JoinTable(name = "movie_genres", joinColumns = @JoinColumn(name = "movie_id"), inverseJoinColumns = @JoinColumn(name = "genre_id"))
-    private Set<Genre>genres = new HashSet<>();
+    private Set<Genre> genres = new HashSet<>();
 
     @ManyToMany
-    @JoinTable(name = "movie_actors", joinColumns = @JoinColumn(name="movie_id"), inverseJoinColumns = @JoinColumn(name="actor_id"))
+    @JoinTable(name = "movie_actors", joinColumns = @JoinColumn(name = "movie_id"), inverseJoinColumns = @JoinColumn(name = "actor_id"))
     private Set<Actor> actors = new HashSet<>();
 
-    protected Movie(){
+    protected Movie() {
 
     }
 
-    public Movie(String title, Integer releaseYear, Integer duration){
+    public Movie(String title, Integer releaseYear, Integer duration) {
         this.title = title;
         this.releaseYear = releaseYear;
         this.duration = duration;
     }
 
-    public Long getId(){return id;}
-    public String getTitle(){return title;}
-    public Integer getReleaseYear(){return releaseYear;}
-    public Integer getDuration(){return duration;}
-    public Set<Genre> getGenres(){return genres;}
-    public Set<Actor> getActors(){return actors;}
+    public Long getId() {
+        return id;
+    }
 
-    public void setTitle(String title){this.title=title;}
-    public void setReleaseYear(Integer releaseYear) {this.releaseYear=releaseYear;}
-    public void setDuration(Integer duration){this.duration=duration;}
+    public String getTitle() {
+        return title;
+    }
 
-    public void addGenre(Genre genre){
+    public Integer getReleaseYear() {
+        return releaseYear;
+    }
+
+    public Integer getDuration() {
+        return duration;
+    }
+
+    public Set<Genre> getGenres() {
+        return genres;
+    }
+
+    public Set<Actor> getActors() {
+        return actors;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setReleaseYear(Integer releaseYear) {
+        this.releaseYear = releaseYear;
+    }
+
+    public void setDuration(Integer duration) {
+        this.duration = duration;
+    }
+
+    public void addGenre(Genre genre) {
         this.genres.add(genre);
         genre.getMovies().add(this);
     }
 
-    public void removeGenre(Genre genre){
+    public void removeGenre(Genre genre) {
         this.genres.remove(genre);
         genre.getMovies().remove(this);
     }
 
-    public void addActor(Actor actor){
+    public void addActor(Actor actor) {
         this.actors.add(actor);
         actor.getMovies().add(this);
     }
 
-    public void removeActor(Actor actor){
+    public void removeActor(Actor actor) {
         this.actors.remove(actor);
         actor.getMovies().remove(this);
     }

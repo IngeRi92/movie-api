@@ -50,8 +50,8 @@ public class MovieController {
     public ResponseEntity<Movie> create(@Valid @RequestBody Movie body) {
         Movie created = movieService.create(body);
         return ResponseEntity
-            .created(URI.create("/api/movies/" + created.getId()))
-            .body(created);
+                .created(URI.create("/api/movies/" + created.getId()))
+                .body(created);
     }
 
     @PatchMapping("/{movieId}")
@@ -78,8 +78,8 @@ public class MovieController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
-                    @PathVariable Long id,
-                    @RequestParam(defaultValue = "false") boolean force) {
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "false") boolean force) {
         movieService.delete(id, force);
         return ResponseEntity.noContent().build();
     }
