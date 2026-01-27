@@ -55,9 +55,19 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse handleNotReadable(HttpMessageNotReadableException ex) {
         String message = ex.getMessage();
+
         if (message != null && message.contains("id")) {
             return new ErrorResponse("Field 'id' is read-only and cannot be set", null);
         }
+
+        if (message != null && message.contains("birthDate")) {
+            return new ErrorResponse("Invalid birthDate format. Use ISO 8601 format (YYYY-MM-DD)", null);
+        }
+
+        if (message != null && message.contains("LocalDate")) {
+            return new ErrorResponse("Invalid date format. Use ISO 8601 format (YYYY-MM-DD)", null);
+        }
+
         return new ErrorResponse("Malformed JSON request", null);
     }
 

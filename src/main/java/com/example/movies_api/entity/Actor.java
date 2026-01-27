@@ -85,6 +85,9 @@ public class Actor {
         if (!birthDate.isBefore(LocalDate.now())) {
             throw new IllegalArgumentException("birthDate must be in the past");
         }
+        if (birthDate.isBefore(LocalDate.of(1800, 1, 1))) {
+            throw new IllegalArgumentException("birthDate must be after 1800-01-01");
+        }
         this.birthDate = birthDate;
     }
 }
