@@ -15,8 +15,11 @@ import com.example.movies_api.exception.ResourceNotFoundException;
 import com.example.movies_api.repository.ActorRepository;
 import com.example.movies_api.repository.GenreRepository;
 import com.example.movies_api.repository.MovieRepository;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 @Service
@@ -32,7 +35,26 @@ public class MovieService {
         this.genreRepository = genreRepository;
     }
 
-    public Movie create(Movie movie) {
+    @Transactional
+    public Movie create(MovieCreateRequest request) {
+        Movie movie = new Movie(request.title(), request.releaseYear(), request.duration());
+
+        if (request.genreIds() != null && !request.genreIds().isEmpty()) {
+            for (Long genreId : request.genreIds()) {
+                Genre genre = genreRepository.findById(genreId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Genre not found with id " + genreId));
+                movie.addGenre(genre);
+            }
+        }
+
+        if (request.actorIds() != null && !request.actorIds().isEmpty()) {
+            for (Long actorId : request.actorIds()) {
+                Actor actor = actorRepository.findById(actorId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Actor not found with id " + actorId));
+                movie.addActor(actor);
+            }
+        }
+
         return movieRepository.save(movie);
     }
 
@@ -195,6 +217,23 @@ public class MovieService {
             @Min(1) Integer duration,
             Set<Long> genreIds,
             Set<Long> actorIds
+            ) {
+
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record MovieCreateRequest(
+            @NotBlank
+            @Size(max = 200)
+            String title,
+            @NotNull
+            @Min(1)
+            Integer releaseYear,
+            @NotNull
+            @Min(1)
+            Integer duration,
+            java.util.List<Long> actorIds,
+            java.util.List<Long> genreIds
             ) {
 
     }

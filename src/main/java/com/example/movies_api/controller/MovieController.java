@@ -61,7 +61,7 @@ public class MovieController {
     }
 
     @PostMapping
-    public ResponseEntity<Movie> create(@Valid @RequestBody Movie body) {
+    public ResponseEntity<Movie> create(@Valid @RequestBody MovieService.MovieCreateRequest body) {
         Movie created = movieService.create(body);
         return ResponseEntity
                 .created(URI.create("/api/movies/" + created.getId()))
