@@ -3,19 +3,17 @@ package com.example.movies_api.controller;
 import java.util.Set;
 import java.net.URI;
 import java.time.LocalDate;
-
+import java.time.format.DateTimeParseException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import com.example.movies_api.entity.Actor;
 import com.example.movies_api.entity.Movie;
 import com.example.movies_api.service.ActorService;
-
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Size;
 
 @RestController
@@ -65,7 +63,15 @@ public class ActorController {
     // PATCH /api/actors/{id}
     @PatchMapping("/{actorId}")
     public Actor patch(@PathVariable Long actorId, @Valid @RequestBody ActorPatchRequest actor) {
-        return actorService.patch(actorId, actor.name(), actor.birthDate());
+        LocalDate date = null;
+        if (actor.birthDate() != null) {
+            try {
+                date = LocalDate.parse(actor.birthDate());
+            } catch (DateTimeParseException e) {
+                throw new IllegalArgumentException("Invalid date format. Use ISO 8601 format (YYYY-MM-DD)");
+            }
+        }
+        return actorService.patch(actorId, actor.name(), date);
     }
 
     // DELETE /api/actors/{id}
@@ -85,7 +91,8 @@ public class ActorController {
 
     public record ActorPatchRequest(
             @Size(min = 2, max = 80) String name,
-            @Past LocalDate birthDate
+            @Pattern(regexp = "\\d{4}-\\d{2}-\\d{2}", message = "Invalid date format. Use ISO 8601 format (YYYY-MM-DD)")
+            String birthDate
             ) {
 
     }
