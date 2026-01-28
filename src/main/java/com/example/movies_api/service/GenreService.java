@@ -55,9 +55,12 @@ public class GenreService {
                 .orElseThrow(() -> new ResourceNotFoundException("Genre not found with id " + id));
         int movieCount = genre.getMovies().size();
         if (!force && movieCount > 0) {
+            String movieWord = (movieCount == 1) ? "movie" : "movies";
             throw new BadRequestException(
-                    "Cannot delete genre " + genre.getName() + " beacaue it has " + movieCount + " associated movies."
-            );
+                 "Cannot delete genre " + genre.getName()
+                + " because it has " + movieCount
+                + " associated " + movieWord + "."
+             );
         }
         if (force) {
             for (var m : Set.copyOf(genre.getMovies())) {
