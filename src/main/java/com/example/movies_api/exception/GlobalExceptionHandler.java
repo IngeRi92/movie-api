@@ -3,11 +3,11 @@ package com.example.movies_api.exception;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.jpa.JpaSystemException;
+import org.springframework.transaction.TransactionSystemException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -35,7 +35,7 @@ public class GlobalExceptionHandler {
     public ErrorResponse handleValidation(MethodArgumentNotValidException ex) {
         Map<String, String> errors = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors()
-                .forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
+                .forEach(error -> errors.putIfAbsent(error.getField(), error.getDefaultMessage()));
         return new ErrorResponse("Validation failed", errors);
     }
 
@@ -71,10 +71,6 @@ public class GlobalExceptionHandler {
         return new ErrorResponse("Malformed JSON request", null);
     }
 
-    public record ErrorResponse(String message, Map<String, String> fieldErrors) {
-
-    }
-
     @ExceptionHandler(BadRequestException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse handleBadRequest(BadRequestException ex) {
@@ -87,26 +83,79 @@ public class GlobalExceptionHandler {
         return new ErrorResponse("Database constraint violated (maybe duplicate value).", null);
     }
 
+    @ExceptionHandler(jakarta.validation.ConstraintViolationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleBeanValidation(jakarta.validation.ConstraintViolationException ex) {
+        Map<String, String> errors = new LinkedHashMap<>();
+
+        ex.getConstraintViolations().forEach(v -> {
+            String path = v.getPropertyPath().toString();
+            String field = path.contains(".") ? path.substring(path.lastIndexOf('.') + 1) : path;
+            errors.put(field, v.getMessage());
+        });
+
+        return new ErrorResponse("Validation failed", errors);
+    }
+
+    @ExceptionHandler(TransactionSystemException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleTxValidation(TransactionSystemException ex) {
+        Throwable cause = ex.getMostSpecificCause();
+
+        while (cause != null) {
+            if (cause instanceof jakarta.validation.ConstraintViolationException ve) {
+                Map<String, String> errors = new LinkedHashMap<>();
+                ve.getConstraintViolations().forEach(v -> {
+                    String path = v.getPropertyPath().toString();
+                    String field = path.contains(".") ? path.substring(path.lastIndexOf('.') + 1) : path;
+                    errors.put(field, v.getMessage());
+                });
+                return new ErrorResponse("Validation failed", errors);
+            }
+            cause = cause.getCause();
+        }
+
+        return new ErrorResponse("Validation failed", null);
+    }
+
+    @ExceptionHandler(JpaSystemException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleJpaSystem(JpaSystemException ex) {
+        Throwable cause = ex.getMostSpecificCause();
+
+        while (cause != null) {
+            if (cause instanceof jakarta.validation.ConstraintViolationException ve) {
+                Map<String, String> errors = new LinkedHashMap<>();
+                ve.getConstraintViolations().forEach(v -> {
+                    String path = v.getPropertyPath().toString();
+                    String field = path.contains(".") ? path.substring(path.lastIndexOf('.') + 1) : path;
+                    errors.put(field, v.getMessage());
+                });
+                return new ErrorResponse("Validation failed", errors);
+            }
+            cause = cause.getCause();
+        }
+
+        String msg = ex.getMostSpecificCause() != null ? ex.getMostSpecificCause().getMessage() : ex.getMessage();
+        if (msg != null && msg.contains("SQLITE_CONSTRAINT_UNIQUE")) {
+            return new ErrorResponse("Database constraint violated (duplicate value).", null);
+        }
+
+        return new ErrorResponse("Database constraint violated.", null);
+    }
+
+    @ExceptionHandler(org.hibernate.exception.ConstraintViolationException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse handleHibernateConstraint(org.hibernate.exception.ConstraintViolationException ex) {
+        return new ErrorResponse("Database constraint violated (maybe duplicate value).", null);
+    }
+
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ErrorResponse handleAny(Exception ex) {
         return new ErrorResponse("Unexpected error occurred.", null);
     }
 
-    @ExceptionHandler(ConstraintViolationException.class)
-    @ResponseStatus(HttpStatus.CONFLICT)
-    public ErrorResponse handleHibernateConstraint(ConstraintViolationException ex) {
-        return new ErrorResponse("Database constraint violated (maybe duplicate value).", null);
-    }
-
-    @ExceptionHandler(JpaSystemException.class)
-    @ResponseStatus(HttpStatus.CONFLICT)
-    public ErrorResponse handleJpaSystem(JpaSystemException ex) {
-        Throwable cause = ex.getMostSpecificCause();
-        String msg = cause != null ? cause.getMessage() : ex.getMessage();
-        if (msg != null && msg.contains("SQLITE_CONSTRAINT_UNIQUE")) {
-            return new ErrorResponse("Database constraint violated (duplicate value).", null);
-        }
-        return new ErrorResponse("Database constraint violated.", null);
+    public record ErrorResponse(String message, Map<String, String> fieldErrors) {
     }
 }

@@ -14,6 +14,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
@@ -28,13 +29,13 @@ public class Actor {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Long id;
 
-    @NotBlank
-    @Size(min = 2, max = 80)
+    @NotBlank(message = "name must not be blank")
+    @Size(min = 2, max = 80, message = "name length must be between 2 and 80")
     @Column(nullable = false)
     private String name;
 
-    @NotNull
-    @Past
+    @NotNull(message = "birthDate must not be null")
+    @Past(message = "birthDate must be in the past")
     @Column(name = "birth_date", nullable = false, columnDefinition = "TEXT")
     private LocalDate birthDate;
 
@@ -67,27 +68,16 @@ public class Actor {
         return movies;
     }
 
+    @AssertTrue(message = "birthDate must be after 1800-01-01")
+    @JsonIgnore
+    public boolean isBirthDateAfter1800() {
+        return birthDate == null || !birthDate.isBefore(LocalDate.of(1800, 1, 1));
+    }
     public void setName(String name) {
-        if (name == null || name.trim().isEmpty()) {
-            throw new IllegalArgumentException("name must not be blank");
-        }
-        String trimmed = name.trim();
-        if (trimmed.length() < 2 || trimmed.length() > 80) {
-            throw new IllegalArgumentException("name length must be between 2 and 80");
-        }
-        this.name = trimmed;
+        this.name = (name == null) ? null : name.trim();
     }
 
     public void setBirthDate(LocalDate birthDate) {
-        if (birthDate == null) {
-            throw new IllegalArgumentException("birthDate must not be null");
-        }
-        if (!birthDate.isBefore(LocalDate.now())) {
-            throw new IllegalArgumentException("birthDate must be in the past");
-        }
-        if (birthDate.isBefore(LocalDate.of(1800, 1, 1))) {
-            throw new IllegalArgumentException("birthDate must be after 1800-01-01");
-        }
         this.birthDate = birthDate;
     }
 }
