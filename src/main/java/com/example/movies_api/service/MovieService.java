@@ -17,9 +17,9 @@ import com.example.movies_api.repository.GenreRepository;
 import com.example.movies_api.repository.MovieRepository;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 @Service
@@ -193,10 +193,14 @@ public class MovieService {
         int genreCount = movie.getGenres().size();
         int actorCount = movie.getActors().size();
         if (!force && (genreCount > 0 || actorCount > 0)) {
+            String genreWord = (genreCount == 1) ? "genre" : "genres";
+            String actorWord = (actorCount == 1) ? "actor" : "actors";
+
             throw new BadRequestException(
-                    "Cannot delete movie '" + movie.getTitle() + "' because it has "
-                    + genreCount + " associated genres and "
-                    + actorCount + " associated actors. Use ?force=true to detach relations and delete."
+                "Cannot delete movie '" + movie.getTitle() + "' because it has "
+                + genreCount + " associated " + genreWord + " and "
+                + actorCount + " associated " + actorWord
+                + ". Use ?force=true to detach relations and delete."
             );
         }
         if (force) {
