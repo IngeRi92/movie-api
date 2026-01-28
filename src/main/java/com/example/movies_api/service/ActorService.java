@@ -29,7 +29,7 @@ public class ActorService {
 
     public Actor getById(Long id) {
         return actorRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Actor not found: " + id));
+                .orElseThrow(() -> ResourceNotFoundException.forId("Actor", id));
     }
 
     public Page<Actor> searchByName(String name, Pageable pageable) {
@@ -69,7 +69,7 @@ public class ActorService {
     @Transactional
     public void delete(Long id, boolean force) {
         Actor actor = actorRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Actor not found with id " + id));
+                .orElseThrow(() -> ResourceNotFoundException.forId("Actor", id));
         int movieCount = actor.getMovies().size();
         if (!force && movieCount > 0) {
             String movieWord = (movieCount == 1) ? "movie" : "movies";

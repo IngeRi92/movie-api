@@ -42,7 +42,7 @@ public class MovieService {
         if (request.genreIds() != null && !request.genreIds().isEmpty()) {
             for (Long genreId : request.genreIds()) {
                 Genre genre = genreRepository.findById(genreId)
-                        .orElseThrow(() -> new ResourceNotFoundException("Genre not found with id " + genreId));
+                        .orElseThrow(() -> ResourceNotFoundException.forId("Genre", genreId));
                 movie.addGenre(genre);
             }
         }
@@ -50,7 +50,7 @@ public class MovieService {
         if (request.actorIds() != null && !request.actorIds().isEmpty()) {
             for (Long actorId : request.actorIds()) {
                 Actor actor = actorRepository.findById(actorId)
-                        .orElseThrow(() -> new ResourceNotFoundException("Actor not found with id " + actorId));
+                        .orElseThrow(() -> ResourceNotFoundException.forId("Actor", actorId));
                 movie.addActor(actor);
             }
         }
@@ -83,7 +83,7 @@ public class MovieService {
 
         if (genreId != null) {
             if (!genreRepository.existsById(genreId)) {
-                throw new ResourceNotFoundException("Genre not found with id " + genreId);
+                throw ResourceNotFoundException.forId("Genre", genreId);
             }
             return getByGenre(genreId, pageable);
         }
@@ -97,7 +97,7 @@ public class MovieService {
 
         if (actorId != null) {
             if (!actorRepository.existsById(actorId)) {
-                throw new ResourceNotFoundException("Actor not found with id " + actorId);
+                throw ResourceNotFoundException.forId("Actor", actorId);
             }
             return getByActor(actorId, pageable);
         }
@@ -107,7 +107,7 @@ public class MovieService {
 
     public Movie getById(Long id) {
         return movieRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Movie not found with id: " + id));
+                .orElseThrow(() -> ResourceNotFoundException.forId("Movie", id));
     }
 
     public Page<Movie> getByGenre(Long genreId, Pageable pageable) {
@@ -132,7 +132,7 @@ public class MovieService {
     @Transactional
     public Movie patch(Long id, MoviePatchRequest patch) {
         Movie movie = movieRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Movie not found with id " + id));
+                .orElseThrow(() -> ResourceNotFoundException.forId("Movie", id));
         if (patch.title() != null) {
             movie.setTitle(patch.title());
         }
@@ -148,7 +148,7 @@ public class MovieService {
             }
             for (Long gid : patch.genreIds()) {
                 Genre g = genreRepository.findById(gid)
-                        .orElseThrow(() -> new ResourceNotFoundException("Genre not found with id " + gid));
+                        .orElseThrow(() -> ResourceNotFoundException.forId("Genre", gid));
                 movie.addGenre(g);
             }
         }
@@ -158,7 +158,7 @@ public class MovieService {
             }
             for (Long aid : patch.actorIds()) {
                 Actor a = actorRepository.findById(aid)
-                        .orElseThrow(() -> new ResourceNotFoundException("Actor not found with id " + aid));
+                        .orElseThrow(() -> ResourceNotFoundException.forId("Actor", aid));
                 movie.addActor(a);
             }
         }
@@ -173,7 +173,7 @@ public class MovieService {
     public void addActor(Long movieId, Long actorId) {
         Movie movie = getById(movieId);
         Actor actor = actorRepository.findById(actorId)
-                .orElseThrow(() -> new ResourceNotFoundException("Actor not found with id " + actorId));
+                .orElseThrow(() -> ResourceNotFoundException.forId("Actor", actorId));
         movie.getActors().add(actor);
         movieRepository.save(movie);
     }
@@ -181,7 +181,7 @@ public class MovieService {
     public void removeActor(Long movieId, Long actorId) {
         Movie movie = getById(movieId);
         Actor actor = actorRepository.findById(actorId)
-                .orElseThrow(() -> new ResourceNotFoundException("Actor not found with id: " + actorId));
+                .orElseThrow(() -> ResourceNotFoundException.forId("Actor", actorId));
         movie.getActors().remove(actor);
         movieRepository.save(movie);
     }
@@ -189,7 +189,7 @@ public class MovieService {
     @Transactional
     public void delete(Long id, boolean force) {
         Movie movie = movieRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Movie not found with id " + id));
+                .orElseThrow(() -> ResourceNotFoundException.forId("Movie", id));
         int genreCount = movie.getGenres().size();
         int actorCount = movie.getActors().size();
         if (!force && (genreCount > 0 || actorCount > 0)) {

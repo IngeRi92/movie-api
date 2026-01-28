@@ -27,7 +27,7 @@ public class GenreService {
 
     public Genre getById(Long id) {
         return genreRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Genre not found: " + id));
+                .orElseThrow(() -> ResourceNotFoundException.forId("Genre", id));
     }
 
     public Genre create(Genre genre) {
@@ -52,7 +52,7 @@ public class GenreService {
     @Transactional
     public void delete(Long id, boolean force) {
         Genre genre = genreRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Genre not found with id " + id));
+                .orElseThrow(() -> ResourceNotFoundException.forId("Genre", id));
         int movieCount = genre.getMovies().size();
         if (!force && movieCount > 0) {
             String movieWord = (movieCount == 1) ? "movie" : "movies";
