@@ -10,8 +10,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.example.movies_api.entity.Actor;
 import com.example.movies_api.entity.Movie;
-import com.example.movies_api.exception.ResourceNotFoundException;
 import com.example.movies_api.exception.BadRequestException;
+import com.example.movies_api.exception.ResourceNotFoundException;
 import com.example.movies_api.repository.ActorRepository;
 
 @Service
@@ -72,8 +72,11 @@ public class ActorService {
                 .orElseThrow(() -> new ResourceNotFoundException("Actor not found with id " + id));
         int movieCount = actor.getMovies().size();
         if (!force && movieCount > 0) {
+            String movieWord = (movieCount == 1) ? "movie" : "movies";
             throw new BadRequestException(
-                    "Unable to delete actor " + actor.getName() + " as they are associated with " + movieCount + " movies"
+                "Unable to delete actor " + actor.getName()
+                + " as they are associated with " + movieCount + " "
+                + movieWord + "."
             );
         }
         if (force) {
