@@ -82,6 +82,7 @@ INSERT INTO movie_actors (movie_id, actor_id) VALUES
 (7,2),
 (8,6),(8,9),
 (9,5),
+(10,2),
 (11,1),
 (12,7),
 (13,8),
@@ -89,4 +90,5 @@ INSERT INTO movie_actors (movie_id, actor_id) VALUES
 (15,2),(15,6),(15,13),(15,14),
 (16,15),
 (17,5),
-(18,8);
+(18,8),
+(19,13);

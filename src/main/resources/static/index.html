@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="et">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -13,15 +13,16 @@
     th { background: #f5f5f5; }
     .muted { color: #666; font-size: 13px; }
     .error { color: #b00020; margin-top: 12px; white-space: pre-wrap; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <h1>Movies API - Mini UI</h1>
-  <p class="muted">Lihtne vaade filmide otsimiseks ja sirvimiseks (bonus). Kasutab REST endpointe.</p>
+  <p class="muted">Simple interface for browsing the movie database (bonus). Uses REST endpoints.</p>
 
   <header>
     <label>
-      Vaade:
+      View:
       <select id="view">
         <option value="movies">Movies</option>
         <option value="genres">Genres</option>
@@ -29,24 +30,29 @@
       </select>
     </label>
 
-    <label>
-      Otsi pealkirja järgi:
-      <input id="title" placeholder="nt matrix" />
+    <label id="titleFilter" class="filter-movies">
+      Search by title:
+      <input id="title" placeholder="e.g. matrix" />
     </label>
 
-    <label>
+    <label id="genreFilter" class="filter-movies">
       Genre ID:
-      <input id="genre" type="number" min="1" placeholder="nt 4" style="width:110px;" />
+      <input id="genre" type="number" min="1" placeholder="e.g. 4" style="width:110px;" />
     </label>
 
-    <label>
-      Aasta:
-      <input id="year" type="number" min="1888" placeholder="nt 2015" style="width:110px;" />
+    <label id="yearFilter" class="filter-movies">
+      Year:
+      <input id="year" type="number" min="1888" placeholder="e.g. 2015" style="width:110px;" />
     </label>
 
-    <label>
+    <label id="actorIdFilter" class="filter-movies">
       Actor ID:
-      <input id="actor" type="number" min="1" placeholder="nt 8" style="width:110px;" />
+      <input id="actor" type="number" min="1" placeholder="e.g. 8" style="width:110px;" />
+    </label>
+
+    <label id="nameFilter" class="filter-actors">
+      Search by name:
+      <input id="name" placeholder="e.g. Hanks" />
     </label>
 
     <label>
@@ -59,7 +65,7 @@
       <input id="size" type="number" min="1" max="100" value="10" style="width:80px;" />
     </label>
 
-    <button id="load">Lae</button>
+    <button id="load">Load</button>
   </header>
 
   <div id="error" class="error"></div>
@@ -85,32 +91,53 @@
     return `<table>${thead}${tbody}</table>`;
   }
 
+  function updateFilterVisibility() {
+    const view = $("view").value;
+    
+    // Hide all filters first
+    document.querySelectorAll(".filter-movies, .filter-actors").forEach(el => el.classList.add("hidden"));
+    
+    // Show relevant filters
+    if (view === "movies") {
+      document.querySelectorAll(".filter-movies").forEach(el => el.classList.remove("hidden"));
+    } else if (view === "actors") {
+      document.querySelectorAll(".filter-actors").forEach(el => el.classList.remove("hidden"));
+    }
+    // genres view has no special filters
+  }
+
   async function loadData() {
     $("error").textContent = "";
     $("meta").textContent = "";
     $("table").innerHTML = "";
 
     const view = $("view").value;
-    const page = $("page").value;
-    const size = $("size").value;
+    const page = parseInt($("page").value);
+    const size = parseInt($("size").value);
+
+    // Validate pagination
+    if (page < 0 || size < 1 || size > 100) {
+      $("error").textContent = "Invalid pagination parameters. Page must be >= 0, Size must be between 1 and 100.";
+      return;
+    }
 
     const title = $("title").value.trim();
     const genre = $("genre").value.trim();
     const year  = $("year").value.trim();
     const actor = $("actor").value.trim();
+    const name  = $("name").value.trim();
 
     let url = "";
     if (view === "movies") {
       if (title) {
         url = `/api/movies/search?` + qs({ title, page, size });
       } else {
-        // filter reegel: ainult üks genre/year/actor korraga
         url = `/api/movies?` + qs({ genre, year, actor, page, size });
       }
     } else if (view === "genres") {
       url = `/api/genres?` + qs({ page, size });
     } else {
-      url = `/api/actors?` + qs({ page, size });
+      url = `/api/actors?` + qs({ name, page, size });
     }
 
     try {
@@ -118,24 +145,34 @@
       const contentType = res.headers.get("content-type") || "";
 
       if (!res.ok) {
-        const bodyText = contentType.includes("application/json") ? JSON.stringify(await res.json(), null, 2) : await res.text();
-        throw new Error(`${res.status} ${res.statusText}\n${bodyText}`);
+        let errorMsg = `Error ${res.status}: ${res.statusText}`;
+        if (contentType.includes("application/json")) {
+          try {
+            const errorData = await res.json();
+            errorMsg += `\n${errorData.message || JSON.stringify(errorData, null, 2)}`;
+          } catch (e) {
+            errorMsg += `\n${await res.text()}`;
+          }
+        } else {
+          errorMsg += `\n${await res.text()}`;
+        }
+        throw new Error(errorMsg);
       }
 
       const data = await res.json();
 
-      // Spring Data Page struktuur: content + pageable info
+      // Spring Data Page structure: content + pageable info
       const rows = data.content ?? data; 
       if (data.content) {
-        $("meta").textContent = `Leht ${data.number} / kokku lehti ${data.totalPages} | totalElements=${data.totalElements}`;
+        $("meta").textContent = `Page ${data.number + 1} of ${data.totalPages} | Total: ${data.totalElements} items`;
       }
 
       if (!Array.isArray(rows) || rows.length === 0) {
-        $("table").innerHTML = "<p class='muted'>Tulemusi ei leitud.</p>";
+        $("table").innerHTML = "<p class='muted'>No results found.</p>";
         return;
       }
 
-      // valime veerud vastavalt vaatele
+      // Select columns based on view
       if (view === "movies") {
         $("table").innerHTML = renderTable(["id","title","releaseYear","duration"], rows);
       } else if (view === "genres") {
@@ -148,8 +185,14 @@
     }
   }
 
+  $("view").addEventListener("change", () => {
+    updateFilterVisibility();
+    loadData();
+  });
   $("load").addEventListener("click", loadData);
-  // auto-load
+  
+  // Auto-load on startup
+  updateFilterVisibility();
   loadData();
 </script>
 
